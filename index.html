@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a1424">
+<title>The Assumption</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--burg:#4a1424;--burg2:#6b1f35;--rose:#e8c4c4;--cream:#f6ede2;--champ:#d9bf9a;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',sans-serif;font-weight:300;background:var(--cream);color:var(--burg);min-height:100vh}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+.screen{display:none;min-height:100vh;padding:28px 22px 40px;animation:fade .6s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#welcome{background:linear-gradient(160deg,var(--burg),var(--burg2));color:var(--cream);text-align:center;display:none;align-items:center;justify-content:center;flex-direction:column}
+#welcome.active{display:flex}
+#welcome h1{font-size:2.1rem;font-style:italic;line-height:1.3;margin-bottom:14px}
+#welcome p{color:var(--champ);letter-spacing:.2em;font-size:.75rem;text-transform:uppercase;margin-bottom:40px}
+.btn{background:var(--champ);color:var(--burg);border:none;padding:14px 34px;border-radius:30px;font-family:inherit;font-size:.95rem;letter-spacing:.08em}
+.top h2{font-size:1.9rem}
+.top span{color:var(--burg2);font-size:.85rem;letter-spacing:.15em;text-transform:uppercase}
+.grid{display:grid;gap:14px;margin-top:26px}
+.card{background:#fff8f0;border:1px solid var(--champ);border-radius:18px;padding:20px;text-align:left;font-family:inherit;color:var(--burg);width:100%}
+.card h3{font-size:1.35rem}
+.card small{color:#8a6a6a;font-size:.8rem}
+.back{background:none;border:none;color:var(--burg2);font-family:inherit;font-size:.9rem;margin-bottom:18px}
+.cat{margin-top:18px}
+.cat label{font-family:'Cormorant Garamond',serif;font-size:1.2rem;display:block;margin-bottom:6px}
+textarea,select{width:100%;border:1px solid var(--champ);border-radius:14px;padding:12px;font-family:inherit;font-size:.95rem;background:#fffaf4;color:var(--burg)}
+textarea{min-height:90px}
+.entry{background:#fff8f0;border-left:3px solid var(--rose);border-radius:10px;padding:12px;margin-top:12px;font-size:.9rem;white-space:pre-wrap}
+.entry b{font-family:'Cormorant Garamond',serif;font-size:1rem}
+.saved{color:var(--burg2);font-size:.8rem;height:16px;margin-top:6px}
+</style>
+</head>
+<body>
+
+<div id="welcome" class="screen active">
+  <h1>You are already living the life you once imagined.</h1>
+  <p>The Assumption</p>
+  <button class="btn" onclick="go('home')">Enter</button>
+</div>
+
+<div id="home" class="screen">
+  <div class="top"><span>The Assumption</span><h2>Welcome, beautiful</h2></div>
+  <div class="grid">
+    <button class="card" onclick="go('soon')"><h3>Affirmations Player</h3><small>Coming next</small></button>
+    <button class="card" onclick="go('desired')"><h3>My Desired Life</h3><small>Your life, in first person, in present tense</small></button>
+    <button class="card" onclick="go('soon')"><h3>SATS Mode</h3><small>Coming soon</small></button>
+    <button class="card" onclick="go('journal')"><h3>My Journal</h3><small>Revision, assumptions, scripting, scenes</small></button>
+    <button class="card" onclick="go('soon')"><h3>Daily Reminders</h3><small>Coming soon</small></button>
+  </div>
+</div>
+
+<div id="soon" class="screen">
+  <button class="back" onclick="go('home')">← Back</button>
+  <h2>Coming soon</h2>
+  <p style="margin-top:12px">We will build this one next.</p>
+</div>
+
+<div id="desired" class="screen">
+  <button class="back" onclick="go('home')">← Back</button>
+  <h2>My Desired Life</h2>
+  <div id="cats"></div>
+  <div class="saved" id="savedMsg"></div>
+</div>
+
+<div id="journal" class="screen">
+  <button class="back" onclick="go('home')">← Back</button>
+  <h2>My Journal</h2>
+  <div class="cat">
+    <select id="jtype">
+      <option>Revision</option><option>New assumption</option><option>Scripting</option><option>Imaginary scene</option>
+    </select>
+  </div>
+  <div class="cat"><textarea id="jtext" placeholder="Write here..."></textarea></div>
+  <div class="cat"><button class="btn" onclick="saveEntry()">Save entry</button></div>
+  <div id="entries"></div>
+</div>
+
+<script>
+const CATS=["Self-concept","Love and relationships","Money and abundance","Lifestyle","Beauty and appearance","Career and success","Family and home"];
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+// Desired life
+const dl=JSON.parse(localStorage.getItem('desired')||'{}');
+const catsEl=document.getElementById('cats');
+CATS.forEach(c=>{
+  const d=document.createElement('div');d.className='cat';
+  const l=document.createElement('label');l.textContent=c;
+  const t=document.createElement('textarea');t.value=dl[c]||'';
+  t.placeholder='I am... I have... I live...';
+  t.addEventListener('input',()=>{
+    dl[c]=t.value;localStorage.setItem('desired',JSON.stringify(dl));
+    const m=document.getElementById('savedMsg');m.textContent='Saved ✓';
+    setTimeout(()=>m.textContent='',1200);
+  });
+  d.append(l,t);catsEl.append(d);
+});
+// Journal
+let entries=JSON.parse(localStorage.getItem('journal')||'[]');
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function renderEntries(){
+  document.getElementById('entries').innerHTML=entries.slice().reverse().map(e=>
+    `<div class="entry"><b>${esc(e.type)}</b> · <small>${esc(e.date)}</small><br>${esc(e.text)}</div>`).join('');
+}
+function saveEntry(){
+  const text=document.getElementById('jtext').value.trim();
+  if(!text)return;
+  entries.push({type:document.getElementById('jtype').value,text,date:new Date().toLocaleString()});
+  localStorage.setItem('journal',JSON.stringify(entries));
+  document.getElementById('jtext').value='';
+  renderEntries();
+}
+renderEntries();
+</script>
+</body>
+</html>
